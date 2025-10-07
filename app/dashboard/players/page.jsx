@@ -319,7 +319,7 @@ export default function PlayersPage() {
           onClose={() => setIsCreateOpen(false)}
           onSubmit={async (payload) => {
             const out = { ...payload };
-            if (out.birthdate) out.birthdate = toDMY(out.birthdate);
+            if (out.birthdate) out.birthdate = toYMD(out.birthdate);
             await onCreate(out);
           }}
           submitLabel="Create"
@@ -370,14 +370,18 @@ function toDMY(yyyyMMdd) {
 }
 
 function toYMD(dateString) {
-  // input: '2014-03-12T00:00:00.000000Z' or 'YYYY-MM-DD' -> output: 'YYYY-MM-DD'
+  // input: '2014-03-12T00:00:00.000000Z' or 'YYYY-MM-DD' -> output: 'Y-m-d'
   if (!dateString) return "";
-  if (/^\d{4}-\d{2}-\d{2}$/.test(dateString)) return dateString;
+  if (/^\d{4}-\d{1,2}-\d{1,2}$/.test(dateString)) {
+    // Already in Y-m-d or YYYY-MM-DD format, convert to Y-m-d
+    const [year, month, day] = dateString.split("-");
+    return `${year}-${parseInt(month)}-${parseInt(day)}`;
+  }
   const d = new Date(dateString);
   if (isNaN(d)) return "";
   const y = d.getUTCFullYear();
-  const m = String(d.getUTCMonth() + 1).padStart(2, "0");
-  const dd = String(d.getUTCDate()).padStart(2, "0");
+  const m = d.getUTCMonth() + 1; // No padding for single digit months
+  const dd = d.getUTCDate(); // No padding for single digit days
   return `${y}-${m}-${dd}`;
 }
 
